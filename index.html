@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BG Super Store - Ultra Fast Edition</title>
+    <style>
+        :root {
+            --bg-main: #f4f6f8;
+            --header-bg: #e8f5e9;
+            --brand-green: #2e7d32;
+            --card-bg: #ffffff;
+            --text-dark: #1b2e1e;
+            --text-muted: #556b57;
+        }
+
+        * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; margin: 0; padding: 0; }
+        body { background-color: var(--bg-main); color: var(--text-dark); padding-bottom: 90px; }
+
+        /* Fast Header */
+        .header { background: var(--header-bg); color: var(--text-dark); padding: 14px 18px; border-bottom: 2px solid #c8e6c9; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
+        .top-row { display: flex; justify-content: space-between; align-items: center; }
+        .brand-info { display: flex; align-items: center; gap: 10px; }
+        .logo-box { width: 42px; height: 42px; background: white; border-radius: 10px; padding: 3px; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.08); border: 1px solid #a5d6a7; }
+        .store-title { font-size: 1.1rem; font-weight: 800; color: var(--brand-green); letter-spacing: 0.5px; }
+        .store-subtitle { font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
+        .btn-contact-head { background: var(--brand-green); color: white; border: none; padding: 6px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; cursor: pointer; text-decoration: none; }
+
+        .search-box-container { margin-top: 10px; }
+        .search-box-container input { width: 100%; padding: 10px 16px; border: 1px solid #a5d6a7; border-radius: 20px; font-size: 0.9rem; outline: none; background: white; color: var(--text-dark); }
+
+        /* Wide Category Slider */
+        .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; background: white; border-bottom: 1px solid #e0e0e0; scrollbar-width: none; }
+        .cat-bar::-webkit-scrollbar { display: none; }
+        .cat-chip { padding: 6px 14px; background: #f1f8e9; border: 1px solid #c8e6c9; border-radius: 16px; font-size: 0.78rem; font-weight: 600; cursor: pointer; color: var(--brand-green); white-space: nowrap; }
+        .cat-chip.active { background: var(--brand-green); color: white; border-color: var(--brand-green); }
+
+        /* Grid Layout */
+        .grid-container { max-width: 900px; margin: 0 auto; padding: 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+        .p-card { background: var(--card-bg); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid #e0e0e0; box-shadow: 0 2px 4px rgba(0,0,0,0.02); position: relative; }
+        
+        /* Auto Generated Photo Box */
+        .p-img-box { height: 90px; width: 100%; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+        .auto-badge { width: 70px; height: 70px; background: #e8f5e9; color: var(--brand-green); border: 2px solid #a5d6a7; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.2rem; text-transform: uppercase; }
+        .p-img { max-height: 100%; max-width: 100%; object-fit: contain; border-radius: 6px; }
+        
+        .p-brand { font-size: 0.65rem; color: var(--brand-green); font-weight: 800; text-transform: uppercase; }
+        .p-name { font-size: 0.85rem; font-weight: 700; margin-bottom: 4px; height: 34px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+        
+        .pricing-box { background: #f9fbe7; border-radius: 6px; padding: 5px 6px; margin-bottom: 6px; font-size: 0.7rem; border: 1px dashed #c0ca33; }
+        .pricing-row { display: flex; justify-content: space-between; margin-bottom: 2px; }
+        .mrp { text-decoration: line-through; color: #888; font-size: 0.72rem; }
+        .active-price { color: var(--brand-green); font-size: 0.95rem; font-weight: 800; }
+
+        .controls { display: flex; align-items: center; justify-content: space-between; }
+        .btn-qty { background: var(--brand-green); color: white; border: none; width: 26px; height: 26px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .qty-val { font-weight: 700; font-size: 0.85rem; }
+        .wholesale-badge { font-size: 0.62rem; background: #fff9c4; color: #f57f17; padding: 2px 4px; border-radius: 4px; font-weight: 800; text-align: center; margin-top: 4px; }
+
+        .btn-del-item { position: absolute; top: 6px; right: 6px; background: #ff4d4d; color: white; border: none; border-radius: 50%; width: 22px; height: 22px; font-size: 11px; cursor: pointer; display: none; }
+
+        /* Floating Nav */
+        .bottom-nav { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); width: 92%; max-width: 450px; background: var(--brand-green); padding: 10px 16px; border-radius: 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 8px 20px rgba(0,0,0,0.2); z-index: 100; }
+        .nav-btn { background: none; border: none; color: white; font-weight: 600; font-size: 0.8rem; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+        .cart-count { background: #ff9800; color: white; font-size: 0.7rem; padding: 2px 6px; border-radius: 10px; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; justify-content: center; align-items: center; padding: 14px; }
+        .modal-box { background: white; border-radius: 16px; padding: 18px; width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto; }
+        .input-group { margin-bottom: 8px; }
+        .input-group label { display: block; font-size: 0.72rem; font-weight: bold; margin-bottom: 3px; color: #444; }
+        .input-group input, .input-group select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 0.82rem; }
+        .btn-action { background: var(--brand-green); color: white; border: none; width: 100%; padding: 11px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-close { background: #e0e0e0; color: #333; border: none; width: 100%; padding: 9px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 8px; }
+
+        .order-card { background: #f9f9f9; border: 1px solid #ddd; padding: 10px; border-radius: 8px; margin-bottom: 8px; font-size: 0.78rem; }
+        .status-btn { padding: 4px 8px; border-radius: 4px; border: none; font-weight: bold; cursor: pointer; font-size: 0.68rem; }
+        .status-pending { background: #ffe0b2; color: #e65100; }
+        .status-delivered { background: #c8e6c9; color: #2e7d32; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="top-row">
+            <div class="brand-info">
+                <div class="logo-box">
+                    <svg viewBox="0 0 200 200" width="34" height="34">
+                        <circle cx="100" cy="100" r="90" fill="#e8f5e9" stroke="#2e7d32" stroke-width="8"/>
+                        <path d="M 50,70 L 110,70 C 135,70 135,95 110,95 L 50,95 Z M 50,95 L 115,95 C 140,95 140,125 115,125 L 50,125 Z" fill="#2e7d32"/>
+                        <path d="M 125,70 C 160,70 165,95 165,110 C 165,135 140,135 125,135 L 125,70 Z" fill="#1b2e1e"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="store-title">BG SUPER STORE</div>
+                    <div class="store-subtitle">Instant Wholesale & Retail Market</div>
+                </div>
+            </div>
+            <a href="tel:9971723883" class="btn-contact-head">📞 Call Store</a>
+        </div>
+        <div class="search-box-container">
+            <input type="text" id="search-input" placeholder="🔍 Search Brand or Product Name..." oninput="renderProducts()">
+        </div>
+    </div>
+
+    <!-- Category Slider -->
+    <div class="cat-bar" id="category-chips"></div>
+
+    <!-- Main Products -->
+    <div class="grid-container" id="product-container"></div>
+
+    <!-- Floating Navigation -->
+    <div class="bottom-nav">
+        <button class="nav-btn" onclick="openContactModal()">📞 Contact</button>
+        <button class="nav-btn" onclick="openAdminModal()">🔑 Owner Control</button>
+        <button class="nav-btn" onclick="openCartModal()">🛒 Cart <span class="cart-count" id="cart-count">0</span></button>
+    </div>
+
+    <!-- Contact Modal -->
+    <div class="modal" id="contact-modal">
+        <div class="modal-box" style="text-align: center;">
+            <h3 style="color: var(--brand-green); margin-bottom: 12px;">Contact Store Owner</h3>
+            <p style="margin-bottom: 6px;"><b>BG Super Store</b></p>
+            <p style="font-size: 0.85rem; color: #555; margin-bottom: 16px;">Gandhi Nagar, East Delhi</p>
+            <a href="tel:9971723883" class="btn-action" style="display:block; text-decoration:none; margin-bottom:8px;">📞 Direct Call: +91 9971723883</a>
+            <a href="https://api.whatsapp.com/send?phone=919971723883" target="_blank" class="btn-action" style="display:block; text-decoration:none; background:#25d366;">💬 WhatsApp Order</a>
+            <button class="btn-close" onclick="closeModal('contact-modal')">Close</button>
+        </div>
+    </div>
+
+    <!-- Owner Modal -->
+    <div class="modal" id="admin-modal">
+        <div class="modal-box">
+            <h3 style="color: var(--brand-green); margin-bottom: 10px;">Store Control Center</h3>
+            
+            <details open style="background: #f1f8e9; padding: 10px; border-radius: 8px; margin-bottom: 14px; border:1px solid #c8e6c9;">
+                <summary style="font-weight: bold; cursor: pointer; color: var(--brand-green);">➕ Add New Item (Instant Auto Photo)</summary>
+                <div style="margin-top: 10px;">
+                    <div class="input-group">
+                        <label>Brand Name (e.g. Fortune, Amul, Tata)</label>
+                        <input type="text" id="add-brand" placeholder="e.g. Fortune">
+                    </div>
+                    <div class="input-group">
+                        <label>Item Name & Size</label>
+                        <input type="text" id="add-name" placeholder="e.g. Mustard Oil 1L">
+                    </div>
+                    <div class="input-group">
+                        <label>Category</label>
+                        <select id="add-cat"></select>
+                    </div>
+                    <div class="input-group">
+                        <label>MRP Rate (₹)</label>
+                        <input type="number" id="add-mrp" placeholder="180">
+                    </div>
+                    <div class="input-group">
+                        <label>Retail Price (1-5 Pcs) ₹</label>
+                        <input type="number" id="add-retail" placeholder="150">
+                    </div>
+                    <div class="input-group">
+                        <label>Wholesale Price (6+ Pcs) ₹</label>
+                        <input type="number" id="add-wholesale" placeholder="138">
+                    </div>
+                    <div class="input-group">
+                        <label>Stock Count</label>
+                        <input type="number" id="add-stock" placeholder="200">
+                    </div>
+                    <div class="input-group">
+                        <label>Upload Gallery Image (Optional)</label>
+                        <input type="file" id="add-img-file" accept="image/*">
+                    </div>
+                    <button class="btn-action" onclick="addNewProduct()">SAVE ITEM TO STORE</button>
+                </div>
+            </details>
+
+            <h4 style="margin-bottom: 8px;">📦 Order History</h4>
+            <div id="order-history-list"></div>
+
+            <button class="btn-close" onclick="closeModal('admin-modal')">Close Window</button>
+        </div>
+    </div>
+
+    <!-- Cart Modal -->
+    <div class="modal" id="cart-modal">
+        <div class="modal-box">
+            <h3 style="color: var(--brand-green); margin-bottom: 12px;">Customer Cart</h3>
+            <div id="cart-items"></div>
+            <hr style="margin: 10px 0;">
+            <div class="input-group">
+                <label>Customer / Shop Name</label>
+                <input type="text" id="cust-name" placeholder="Apna naam bharein">
+            </div>
+            <div style="display:flex; justify-content: space-between; font-weight: bold; font-size: 1.05rem; margin-bottom: 12px;">
+                <span>Total Bill Amount:</span>
+                <span id="cart-total" style="color: var(--brand-green);">₹0</span>
+            </div>
+            <button class="btn-action" style="background:#25d366" onclick="checkoutWhatsApp()">SEND ORDER ON WHATSAPP</button>
+            <button class="btn-close" onclick="closeModal('cart-modal')">Close</button>
+        </div>
+    </div>
+
+    <script>
+        var OWNER_PHONE = "919971723883";
+        var ADMIN_PIN = "123456";
+        var isAdminLoggedIn = false;
+
+        var categories = [
+            'All Items', 'Atta, Rice & Dal', 'Edible Oils & Ghee', 'Masala, Salt & Sugar',
+            'Tea, Coffee & Drinks', 'Namkeen & Snacks', 'Biscuits & Bakery', 'Soaps & Body Wash',
+            'Detergents & Cleaners', 'Hair Care & Shampoos', 'Oral Care & Toothpaste',
+            'Chocolates & Sweets', 'Dry Fruits & Nuts', 'Pooja Essentials', 'Dairy & Frozen'
+        ];
+
+        // Sample initial fast local products
+        var defaultProducts = [
+            { id: 101, brand: "Fortune", name: "Sunlite Sunflower Oil 1L", category: "Edible Oils & Ghee", mrp: 160, retailPrice: 135, wholesalePrice: 125, stock: 100, img: "", qty: 0 },
+            { id: 102, brand: "Bikano", name: "Aloo Bhujia 1kg Pack", category: "Namkeen & Snacks", mrp: 260, retailPrice: 220, wholesalePrice: 200, stock: 100, img: "", qty: 0 },
+            { id: 103, brand: "Aashirvaad", name: "Shuddh Chakki Atta 10kg", category: "Atta, Rice & Dal", mrp: 440, retailPrice: 380, wholesalePrice: 360, stock: 50, img: "", qty: 0 }
+        ];
+
+        var products = JSON.parse(localStorage.getItem('bg_products')) || defaultProducts;
+        var orderHistory = JSON.parse(localStorage.getItem('bg_orders')) || [];
+        var selectedCat = 'All Items';
+
+        function saveToStorage() {
+            localStorage.setItem('bg_products', JSON.stringify(products));
+            localStorage.setItem('bg_orders', JSON.stringify(orderHistory));
+        }
+
+        // Generate Short Name Logo Automatically (e.g. Fortune Oil -> FO)
+        function getShortBadge(brand, name) {
+            var b = (brand && brand.length > 0) ? brand.charAt(0) : '';
+            var n = (name && name.length > 0) ? name.charAt(0) : '';
+            return (b + n).toUpperCase() || 'BG';
+        }
+
+        function renderCategoryBar() {
+            var container = document.getElementById('category-chips');
+            var selectDropdown = document.getElementById('add-cat');
+            var chipsHtml = '', optionsHtml = '';
+
+            for(var i = 0; i < categories.length; i++) {
+                var c = categories[i];
+                var cls = (c === selectedCat) ? 'cat-chip active' : 'cat-chip';
+                chipsHtml += '<div class="' + cls + '" onclick="filterCategory(\'' + c + '\')">' + c + '</div>';
+                if(c !== 'All Items') optionsHtml += '<option value="' + c + '">' + c + '</option>';
+            }
+            container.innerHTML = chipsHtml;
+            selectDropdown.innerHTML = optionsHtml;
+        }
+
+        function filterCategory(cat) {
+            selectedCat = cat;
+            renderCategoryBar();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            var search = document.getElementById('search-input').value.toLowerCase();
+            var container = document.getElementById('product-container');
+            var html = '';
+
+            for (var i = 0; i < products.length; i++) {
+                var p = products[i];
+                var matchCat = (selectedCat === 'All Items' || p.category === selectedCat);
+                var matchSearch = (p.name.toLowerCase().indexOf(search) !== -1) || (p.brand.toLowerCase().indexOf(search) !== -1);
+
+                if (matchCat && matchSearch) {
+                    var currentPrice = (p.qty >= 6) ? p.wholesalePrice : p.retailPrice;
+
+                    html += '<div class="p-card">';
+                    if(isAdminLoggedIn) {
+                        html += '<button class="btn-del-item" style="display:block;" onclick="deleteProduct(' + p.id + ')">✕</button>';
+                    }
+                    
+                    // Image or Auto Generated Logo
+                    html += '<div class="p-img-box">';
+                    if(p.img && p.img.length > 20) {
+                        html += '<img src="' + p.img + '" class="p-img">';
+                    } else {
+                        html += '<div class="auto-badge">' + getShortBadge(p.brand, p.name) + '</div>';
+                    }
+                    html += '</div>';
+
+                    html += '   <div class="p-brand">' + p.brand + '</div>';
+                    html += '   <div class="p-name">' + p.name + '</div>';
+                    html += '   <div style="margin-bottom:4px;"><span class="mrp">₹' + p.mrp + '</span> <span class="active-price">₹' + currentPrice + '</span></div>';
+                    
+                    html += '   <div class="pricing-box">';
+                    html += '       <div class="pricing-row"><span>Retail (1-5):</span> <b>₹' + p.retailPrice + '</b></div>';
+                    html += '       <div class="pricing-row" style="color:var(--brand-green)"><span>Wholesale (6+):</span> <b>₹' + p.wholesalePrice + '</b></div>';
+                    html += '   </div>';
+
+                    if(p.qty >= 6) {
+                        html += '   <div class="wholesale-badge">WHOLESALE RATE APPLIED!</div>';
+                    }
+
+                    html += '   <div class="controls" style="margin-top:6px;">';
+                    html += '       <button class="btn-qty" onclick="changeQty(' + p.id + ', -1)">-</button>';
+                    html += '       <span class="qty-val">' + p.qty + '</span>';
+                    html += '       <button class="btn-qty" onclick="changeQty(' + p.id + ', 1)">+</button>';
+                    html += '   </div>';
+                    html += '</div>';
+                }
+            }
+
+            container.innerHTML = html;
+            updateCartBadge();
+        }
+
+        function changeQty(id, delta) {
+            for(var i = 0; i < products.length; i++) {
+                if(products[i].id === id) {
+                    products[i].qty = Math.max(0, products[i].qty + delta);
+                    break;
+                }
+            }
+            renderProducts();
+        }
+
+        function updateCartBadge() {
+            var count = 0;
+            for(var i = 0; i < products.length; i++) count += products[i].qty;
+            document.getElementById('cart-count').innerText = count;
+        }
+
+        function openContactModal() { document.getElementById('contact-modal').style.display = 'flex'; }
+
+        function openAdminModal() {
+            if(!isAdminLoggedIn) {
+                var pin = prompt("Enter Store Owner PIN:");
+                if(pin === ADMIN_PIN) {
+                    isAdminLoggedIn = true;
+                    renderOrderHistory();
+                    renderProducts();
+                    document.getElementById('admin-modal').style.display = 'flex';
+                } else if(pin !== null) {
+                    alert("Incorrect PIN!");
+                }
+            } else {
+                renderOrderHistory();
+                document.getElementById('admin-modal').style.display = 'flex';
+            }
+        }
+
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; }
+
+        function addNewProduct() {
+            var brand = document.getElementById('add-brand').value || "BG Store";
+            var name = document.getElementById('add-name').value;
+            var cat = document.getElementById('add-cat').value;
+            var mrp = parseInt(document.getElementById('add-mrp').value) || 0;
+            var ret = parseInt(document.getElementById('add-retail').value) || 0;
+            var who = parseInt(document.getElementById('add-wholesale').value) || 0;
+            var stk = parseInt(document.getElementById('add-stock').value) || 100;
+            var fileInput = document.getElementById('add-img-file');
+
+            if(!name || !ret || !who) {
+                alert("Item Name, Retail & Wholesale Rates bharna zaroori hai!");
+                return;
+            }
+
+            if (fileInput.files && fileInput.files[0]) {
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    saveProduct(brand, name, cat, mrp, ret, who, stk, e.target.result);
+                };
+                reader.readAsDataURL(fileInput.files[0]);
+            } else {
+                saveProduct(brand, name, cat, mrp, ret, who, stk, "");
+            }
+        }
+
+        function saveProduct(brand, name, cat, mrp, ret, who, stk, imgUrl) {
+            products.push({
+                id: Date.now(),
+                brand: brand,
+                name: name,
+                category: cat,
+                mrp: mrp,
+                retailPrice: ret,
+                wholesalePrice: who,
+                stock: stk,
+                img: imgUrl,
+                qty: 0
+            });
+            
+            saveToStorage();
+            alert("Naya Item Store Me Add Ho Gaya!");
+
+            document.getElementById('add-brand').value = '';
+            document.getElementById('add-name').value = '';
+            document.getElementById('add-mrp').value = '';
+            document.getElementById('add-retail').value = '';
+            document.getElementById('add-wholesale').value = '';
+            document.getElementById('add-img-file').value = '';
+
+            closeModal('admin-modal');
+            renderProducts();
+        }
+
+        function deleteProduct(id) {
+            if(confirm("Kya aap is item ko hatana chahte hain?")) {
+                products = products.filter(p => p.id !== id);
+                saveToStorage();
+                renderProducts();
+            }
+        }
+
+        function renderOrderHistory() {
+            var container = document.getElementById('order-history-list');
+            var html = '';
+
+            for (var i = 0; i < orderHistory.length; i++) {
+                var o = orderHistory[i];
+                var statusClass = (o.status === "Delivered") ? "status-delivered" : "status-pending";
+                
+                html += '<div class="order-card">';
+                html += '   <div style="display:flex; justify-content:space-between;"><b>' + o.id + ' (' + o.customer + ')</b> <span>' + o.date + '</span></div>';
+                html += '   <div style="color:#555; margin:4px 0;">Items: ' + o.items + '</div>';
+                html += '   <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">';
+                html += '       <b>Total Bill: ₹' + o.total + '</b>';
+                html += '       <button class="status-btn ' + statusClass + '" onclick="toggleDeliveryStatus(' + i + ')">Status: ' + o.status + '</button>';
+                html += '   </div>';
+                html += '</div>';
+            }
+
+            container.innerHTML = html || '<p style="font-size:12px; color:#666;">Koi order record nahi hai.</p>';
+        }
+
+        function toggleDeliveryStatus(index) {
+            orderHistory[index].status = (orderHistory[index].status === "Pending") ? "Delivered" : "Pending";
+            saveToStorage();
+            renderOrderHistory();
+        }
+
+        function openCartModal() {
+            var container = document.getElementById('cart-items');
+            var html = '';
+            var grandTotal = 0;
+
+            for(var i = 0; i < products.length; i++) {
+                var p = products[i];
+                if(p.qty > 0) {
+                    var unitPrice = (p.qty >= 6) ? p.wholesalePrice : p.retailPrice;
+                    var itemTotal = p.qty * unitPrice;
+                    grandTotal += itemTotal;
+
+                    html += '<div style="display:flex; justify-content:space-between; margin-bottom:8px; font-size:13px;">';
+                    html += '   <div><b>' + p.brand + ' - ' + p.name + '</b><br><small>' + p.qty + ' pcs x ₹' + unitPrice + '</small></div>';
+                    html += '   <div><b>₹' + itemTotal + '</b></div>';
+                    html += '</div>';
+                }
+            }
+
+            if(grandTotal === 0) {
+                alert("Cart khali hai!");
+                return;
+            }
+
+            container.innerHTML = html;
+            document.getElementById('cart-total').innerText = "₹" + grandTotal;
+            document.getElementById('cart-modal').style.display = 'flex';
+        }
+
+        function checkoutWhatsApp() {
+            var custName = document.getElementById('cust-name').value || "Customer";
+            var msg = "*NEW GROCERY ORDER - BG SUPER STORE*%0ACustomer: " + encodeURIComponent(custName) + "%0A---------------------------%0A";
+            var grandTotal = 0;
+            var summaryItems = "";
+
+            for(var i = 0; i < products.length; i++) {
+                var p = products[i];
+                if(p.qty > 0) {
+                    var unitPrice = (p.qty >= 6) ? p.wholesalePrice : p.retailPrice;
+                    var itemTotal = p.qty * unitPrice;
+                    grandTotal += itemTotal;
+                    msg += "• " + encodeURIComponent(p.brand + " " + p.name) + "%0A  Qty: " + p.qty + " x ₹" + unitPrice + " = ₹" + itemTotal + "%0A";
+                    summaryItems += p.name + " (" + p.qty + "pcs), ";
+                }
+            }
+
+            msg += "---------------------------%0A*TOTAL BILL:* ₹" + grandTotal;
+
+            orderHistory.unshift({
+                id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+                customer: custName,
+                items: summaryItems,
+                total: grandTotal,
+                status: "Pending",
+                date: new Date().toLocaleDateString()
+            });
+
+            saveToStorage();
+            window.open("https://api.whatsapp.com/send?phone=" + OWNER_PHONE + "&text=" + msg, "_blank");
+            closeModal('cart-modal');
+        }
+
+        renderCategoryBar();
+        renderProducts();
+    </script>
+</body>
+</html>
